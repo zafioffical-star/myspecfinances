@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="English B2">
+<meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16161a" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232f5bea'/%3E%3Ctext x='90' y='112' font-family='-apple-system,Helvetica,Arial' font-size='64' font-weight='700' fill='white' text-anchor='middle'%3EB2%3C/text%3E%3C/svg%3E">
+<title>English B2</title>
+<style>
+  :root{
+    --bg:#f5f3ef; --card:#ffffff; --text:#1d1d1f; --muted:#6e6e73; --line:#e5e2dc;
+    --accent:#2f5bea; --accent-soft:#e6ecfd; --ok:#1f9d55; --ok-soft:#e3f5ea; --warn:#c2410c;
+    --r:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16161a; --card:#222228; --text:#f2f2f4; --muted:#9a9aa3; --line:#33333b;
+      --accent:#6d8cff; --accent-soft:#252c47; --ok:#4ade80; --ok-soft:#1d3326; --warn:#fb923c; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:calc(env(safe-area-inset-top) + 14px) 18px 10px}
+  h1{font-size:28px;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  main{padding:4px 16px calc(env(safe-area-inset-bottom) + 96px)}
+  .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+  .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .big{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+  .bar>i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
+  .row{display:flex;gap:12px;align-items:flex-start}
+  .row+.row{margin-top:12px}
+  .ico{flex:0 0 30px;height:30px;border-radius:9px;background:var(--accent-soft);display:grid;place-items:center;font-size:16px}
+  .k{font-size:13px;color:var(--muted)}
+  .v{font-size:15px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .stats .card{margin:0}
+  .check{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;user-select:none}
+  .check:first-of-type{border-top:0}
+  .box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;transition:.15s}
+  .done .box{background:var(--ok);border-color:var(--ok)}
+  .done .box::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .done .t{color:var(--muted);text-decoration:line-through}
+  .t small{display:block;color:var(--muted);font-size:13px;text-decoration:none}
+  .phase{font-size:13px;font-weight:700;color:var(--accent);margin:18px 4px 8px}
+  .week{display:flex;gap:12px;align-items:center;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .week.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .week.isdone{background:var(--ok-soft)}
+  .wn{flex:0 0 38px;text-align:center}
+  .wn b{display:block;font-size:18px}
+  .wn span{font-size:11px;color:var(--muted)}
+  .wt{flex:1;min-width:0}
+  .wt .g{font-weight:600;font-size:15px}
+  .wt .d{font-size:12px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  .mis{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .mis .bad{color:var(--warn);text-decoration:line-through;font-size:14px}
+  .mis .good{color:var(--ok);font-weight:600;margin-top:2px}
+  .mis .rule{font-size:13px;color:var(--muted);margin-top:6px}
+  .mis.learned{opacity:.55}
+  .mis .act{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--accent-soft);color:var(--accent);font-weight:600;cursor:pointer}
+  button.primary{background:var(--accent);color:#fff;width:100%;padding:14px}
+  button.ghost{background:transparent;color:var(--muted);padding:6px 8px;font-weight:500}
+  input,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin-bottom:8px}
+  textarea{min-height:70px;resize:vertical}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);
+    padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+  nav button{flex:1;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0}
+  nav button .e{font-size:22px;line-height:1}
+  nav button.on{color:var(--accent)}
+  .hidden{display:none}
+  .tip{font-size:14px;color:var(--muted);line-height:1.5}
+  .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+  .seg button{flex:1;background:none;color:var(--muted);padding:7px;border-radius:8px;font-size:14px}
+  .seg button.on{background:var(--card);color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Сегодня</h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+
+<main>
+  <!-- TODAY -->
+  <section id="tab-today">
+    <div class="stats">
+      <div class="card"><div class="label">Серия дней</div><div class="big" id="streak">0</div></div>
+      <div class="card"><div class="label">Недель готово</div><div class="big" id="weeksDone">0 / 52</div>
+        <div class="bar"><i id="weeksBar" style="width:0"></i></div></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Задания на сегодня</div>
+      <div id="daily"></div>
+    </div>
+
+    <div class="card" id="weekCard"></div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="tab-plan" class="hidden">
+    <div class="seg"><button data-f="all" class="on">Все</button><button data-f="todo">Не сделано</button><button data-f="done">Готово</button></div>
+    <div id="plan"></div>
+  </section>
+
+  <!-- MISTAKES -->
+  <section id="tab-mis" class="hidden">
+    <div class="card">
+      <div class="label">Добавить ошибку</div>
+      <input id="mBad" placeholder="Как написала (ошибка)">
+      <input id="mGood" placeholder="Как правильно">
+      <textarea id="mRule" placeholder="Правило (по желанию)"></textarea>
+      <button class="primary" id="mAdd">Добавить</button>
+    </div>
+    <div id="mistakes"></div>
+  </section>
+
+  <!-- MORE -->
+  <section id="tab-more" class="hidden">
+    <div class="card">
+      <div class="label">Правила, которые работают</div>
+      <div class="tip">
+        • Каждый день лучше, чем много раз в неделю. В тяжёлый день хватит Anki + 10 минут слушания.<br>
+        • Новое слово сразу вставь в своё предложение и скажи вслух.<br>
+        • Сериал: серию смотри 3 раза — с русскими субтитрами, с английскими, без субтитров.<br>
+        • Раз в месяц проходи тест EF SET, чтобы видеть рост.<br>
+        • Ошибки записывай во вкладку «Ошибки» и повторяй, пока не отметишь «Усвоено».
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Резервная копия</div>
+      <div class="tip" style="margin-bottom:10px">Прогресс хранится на этом телефоне. Чтобы не потерять его при смене телефона или очистке Safari, скопируй код и сохрани в Заметки.</div>
+      <button id="exp" style="width:100%;margin-bottom:8px">Скопировать резервный код</button>
+      <textarea id="impText" placeholder="Вставь сюда резервный код"></textarea>
+      <button id="imp" style="width:100%">Восстановить из кода</button>
+    </div>
+    <div class="card">
+      <div class="label">Как добавить на экран «Домой»</div>
+      <div class="tip">Открой эту страницу в Safari → кнопка «Поделиться» (квадрат со стрелкой) → «На экран „Домой“». Приложение будет открываться как обычное, без Claude.</div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="today" class="on"><span class="e">☀️</span>Сегодня</button>
+  <button data-tab="plan"><span class="e">🗓️</span>План</button>
+  <button data-tab="mis"><span class="e">✏️</span>Ошибки</button>
+  <button data-tab="more"><span class="e">💡</span>Советы</button>
+</nav>
+
+<script>
+const START = new Date(2026, 11, 7); // 7 декабря 2026, понедельник
+const P1 = "Этап 1: A2 → B1", P2 = "Этап 2: B1 → B2";
+const L = [
+  "6 Minute English + Oxford Bookworms 1–2",
+  "English with Lucy + Oxford Bookworms 2–3",
+  "Friends с англ. субтитрами + News in Levels (уровень 2)",
+  "YouTube по интересам + Bookworms 4 / News in Levels 3",
+  "Подкасты без адаптации + статьи BBC News",
+  "Фильмы без субтитров + статьи по специальности"];
+const S = [
+  "Рассказ о дне вслух 1–2 мин + дневник 3–5 предложений",
+  "Шэдоуинг 10 мин + дневник 5–7 предложений",
+  "Разговор с Claude 1 раз в неделю + абзац 80–100 слов",
+  "Разговор 2 раза в неделю + текст 120–150 слов",
+  "Обсуждение «за и против» + эссе 150–200 слов",
+  "Эссе 200–250 слов + монолог 3 мин"];
+const G = [
+ "Present Simple vs Present Continuous","Past Simple: правильные и неправильные глаголы","Past Continuous (was/were + -ing)",
+ "Present Perfect: ever, never, just, already, yet","Present Perfect vs Past Simple","Present Perfect: for и since",
+ "Повторение + мини-тест","Будущее: will, going to, Present Continuous для планов","Модальные: can, could, must, have to",
+ "Модальные: should, may, might","Сравнения: -er / more, the most, as … as","Вопросы, короткие ответы, question tags",
+ "Повторение + мини-тест","Пассив: Present и Past Simple","Пассив в других временах","used to (раньше делала)",
+ "be used to / get used to + -ing","Герундий или инфинитив: like doing, want to do","Условные предложения 0 и 1 типа",
+ "Условные предложения 2 типа","Относительные придаточные: who, which, that","Повторение этапа + тест EF SET (цель: B1)",
+ "Past Perfect","Past Perfect vs Past Simple","Present Perfect Continuous","Past Perfect Continuous",
+ "Future Continuous и Future Perfect","Повторение + мини-тест","Косвенная речь: утверждения","Косвенная речь: вопросы и просьбы",
+ "Условные предложения 3 типа","Смешанные условные, wish / if only","must have / could have / should have done",
+ "Повторение + мини-тест","Сложный пассив, have something done","remember / stop / try + -ing или to",
+ "Придаточные: whose, where, с запятыми","Артикли a / an / the","few / little, much / many, all / both / each",
+ "Повторение + мини-тест","Связки: although, however, despite, whereas","Фразовые глаголы, часть 1","Фразовые глаголы, часть 2",
+ "Сочетания слов: make / do, take / have","Порядок слов и место наречий","Повторение + мини-тест",
+ "Эссе-мнение: структура и фразы","Эссе «за и против»","Официальное письмо и email",
+ "Речь: описание картинки, рассуждение на тему","Общее повторение слабых тем","Итоговый тест EF SET (цель: B2)"];
+const li = w => w<=8?0:w<=16?1:w<=22?2:w<=34?3:w<=46?4:5;
+const WEEKS = G.map((g,i)=>{const w=i+1; return {w,g,phase:w<=22?P1:P2,words:w<=22?70:100,listen:L[li(w)],speak:S[li(w)]};});
+
+const DEFAULT_MIS = [
+ ["I am learning English for two years","I have been learning English for two years","Началось в прошлом и длится до сих пор → Present Perfect Continuous"],
+ ["The report wrote by the manager","The report was written by the manager","Действие совершают над предметом → пассив: was/were + 3-я форма"],
+ ["He said that he will be tired","He said that he was tired","После said время сдвигается назад: is → was"],
+ ["By the time we arrived, the film started","By the time we arrived, the film had started","Действие раньше другого в прошлом → Past Perfect"],
+ ["I'm not used to get up early","I'm not used to getting up early","be used to + -ing"],
+ ["Usually i doing my homework","I usually do my homework","Present Simple для привычек; I — с заглавной; usually перед глаголом"],
+ ["on weekend","on weekends","Выходные вообще — множественное число"],
+ ["she really like spent time together","she really likes spending time with me","he/she/it + -s; like + -ing"],
+ ["for my study","for my studies","Учёба в целом — studies"],
+ ["becouse, importment","because, important","Орфография"]
+].map((m,i)=>({id:"d"+i,bad:m[0],good:m[1],rule:m[2],learned:false}));
+
+const DAILY = [
+ {id:"anki",t:"Anki: повторить + 10 новых слов",s:"≈15 мин · в транспорте или утром"},
+ {id:"listen",t:"Слушание",s:"≈20 мин · подкаст или видео недели"},
+ {id:"main",t:"Грамматика или чтение",s:"≈25 мин · Пн/Ср/Пт грамматика, Вт/Чт чтение"},
+ {id:"speak",t:"Говорить вслух",s:"≈5–10 мин · пересказ дня или шэдоуинг"}];
+
+const KEY="englishB2_v1";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+let st=Object.assign({weeks:{},days:{},mistakes:DEFAULT_MIS},load());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=new Date(); const TK=dkey(today);
+const weekStart=w=>new Date(START.getTime()+(w-1)*7*864e5);
+const fmt=d=>d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+function currentWeek(){const diff=Math.floor((new Date(today.getFullYear(),today.getMonth(),today.getDate())-START)/864e5);
+  return diff<0?1:Math.min(52,Math.floor(diff/7)+1);}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function streak(){let n=0;const d=new Date(today);
+  const full=k=>{const x=st.days[k];return x&&DAILY.every(t=>x[t.id])};
+  if(!full(dkey(d))) d.setDate(d.getDate()-1);
+  while(full(dkey(d))){n++;d.setDate(d.getDate()-1);}return n;}
+
+function renderToday(){
+  const cw=currentWeek(), W=WEEKS[cw-1];
+  const before=today<START;
+  document.getElementById("subtitle").textContent=today.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})+
+    (before?" · старт 7 декабря":" · неделя "+cw+" из 52");
+  const done=Object.values(st.weeks).filter(Boolean).length;
+  document.getElementById("weeksDone").textContent=done+" / 52";
+  document.getElementById("weeksBar").style.width=(done/52*100)+"%";
+  document.getElementById("streak").textContent=streak()+" "+plural(streak(),["день","дня","дней"]);
+  const day=st.days[TK]||{};
+  document.getElementById("daily").innerHTML=DAILY.map(t=>
+    `<div class="check ${day[t.id]?"done":""}" data-d="${t.id}"><div class="box"></div><div class="t">${t.t}<small>${t.s}</small></div></div>`).join("");
+  const wd=!!st.weeks[cw];
+  document.getElementById("weekCard").innerHTML=`
+    <div class="label">${before?"Первая неделя":"Тема этой недели"} · ${esc(W.phase)}</div>
+    <div class="big" style="margin-bottom:14px">${esc(W.g)}</div>
+    <div class="row"><div class="ico">📚</div><div><div class="k">Слова за неделю</div><div class="v">${W.words} слов в Anki</div></div></div>
+    <div class="row"><div class="ico">🎧</div><div><div class="k">Слушание и чтение</div><div class="v">${esc(W.listen)}</div></div></div>
+    <div class="row"><div class="ico">🗣️</div><div><div class="k">Речь и письмо</div><div class="v">${esc(W.speak)}</div></div></div>
+    <div class="check ${wd?"done":""}" data-w="${cw}" style="margin-top:12px;border-top:1px solid var(--line)"><div class="box"></div><div class="t">Неделя ${cw} пройдена</div></div>`;
+}
+function plural(n,f){n=Math.abs(n)%100;const a=n%10;if(n>10&&n<20)return f[2];if(a>1&&a<5)return f[1];if(a===1)return f[0];return f[2];}
+
+let filter="all";
+function renderPlan(){
+  const cw=currentWeek(); let html="", ph="";
+  WEEKS.forEach(W=>{
+    const d=!!st.weeks[W.w];
+    if(filter==="todo"&&d||filter==="done"&&!d) return;
+    if(W.phase!==ph){ph=W.phase;html+=`<div class="phase">${ph}</div>`;}
+    html+=`<div class="week ${W.w===cw?"now":""} ${d?"isdone":""}">
+      <div class="wn"><b>${W.w}</b><span>${fmt(weekStart(W.w))}</span></div>
+      <div class="wt"><div class="g">${esc(W.g)}${W.w===cw?'<span class="pill">сейчас</span>':""}</div>
+        <div class="d">${W.words} слов · ${esc(W.listen)}</div></div>
+      <div class="check ${d?"done":""}" data-w="${W.w}" style="border:0;padding:0"><div class="box"></div></div></div>`;
+  });
+  document.getElementById("plan").innerHTML=html||'<div class="tip" style="text-align:center;padding:30px">Пусто</div>';
+}
+function renderMis(){
+  const arr=[...st.mistakes].sort((a,b)=>a.learned-b.learned);
+  document.getElementById("mistakes").innerHTML=arr.map(m=>`
+    <div class="mis ${m.learned?"learned":""}">
+      <div class="bad">${esc(m.bad)}</div><div class="good">${esc(m.good)}</div>
+      ${m.rule?`<div class="rule">${esc(m.rule)}</div>`:""}
+      <div class="act"><div class="check ${m.learned?"done":""}" data-m="${m.id}" style="border:0;padding:0"><div class="box"></div><div class="t" style="font-size:14px">Усвоено</div></div>
+      <button class="ghost" data-del="${m.id}">Удалить</button></div></div>`).join("");
+}
+function renderAll(){renderToday();renderPlan();renderMis();}
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-d],[data-w],[data-m],[data-del],[data-tab],[data-f]"); if(!c) return;
+  if(c.dataset.d){const d=st.days[TK]=st.days[TK]||{};d[c.dataset.d]=!d[c.dataset.d];}
+  else if(c.dataset.w){const w=c.dataset.w;st.weeks[w]=!st.weeks[w];}
+  else if(c.dataset.m){const m=st.mistakes.find(x=>x.id===c.dataset.m);m.learned=!m.learned;}
+  else if(c.dataset.del){if(!confirm("Удалить эту ошибку?"))return;st.mistakes=st.mistakes.filter(x=>x.id!==c.dataset.del);}
+  else if(c.dataset.f){filter=c.dataset.f;document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b===c));renderPlan();return;}
+  else if(c.dataset.tab){const t=c.dataset.tab;
+    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===c));
+    ["today","plan","mis","more"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hidden",x!==t));
+    document.getElementById("title").textContent={today:"Сегодня",plan:"План на 52 недели",mis:"Мои ошибки",more:"Советы"}[t];
+    window.scrollTo(0,0);
+    if(t==="plan"){const n=document.querySelector(".week.now");if(n)setTimeout(()=>n.scrollIntoView({block:"center"}),30);}
+    return;}
+  save();renderAll();
+});
+document.getElementById("mAdd").onclick=()=>{
+  const bad=mBad.value.trim(),good=mGood.value.trim(),rule=mRule.value.trim();
+  if(!bad||!good){alert("Заполни ошибку и правильный вариант");return;}
+  st.mistakes.unshift({id:"u"+Date.now(),bad,good,rule,learned:false});
+  mBad.value=mGood.value=mRule.value="";save();renderMis();
+};
+document.getElementById("exp").onclick=async()=>{
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(st))));
+  try{await navigator.clipboard.writeText(code);alert("Код скопирован. Вставь его в Заметки.");}
+  catch(e){impText.value=code;impText.select();alert("Код появился в поле ниже — скопируй его вручную.");}
+};
+document.getElementById("imp").onclick=()=>{
+  try{const s=JSON.parse(decodeURIComponent(escape(atob(impText.value.trim()))));
+    if(!s.weeks||!s.mistakes)throw 0;
+    if(!confirm("Заменить текущий прогресс данными из кода?"))return;
+    st=s;save();renderAll();impText.value="";alert("Прогресс восстановлен");}
+  catch(e){alert("Код не подошёл. Проверь, что он скопирован целиком.");}
+};
+renderAll();
+</script>
+</body>
+</html>
