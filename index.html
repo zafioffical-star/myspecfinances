@@ -437,6 +437,11 @@ html.theming body,html.theming body *{transition:background-color .4s ease,color
 .hrow .brand{justify-self:center;margin:0;font-size:19px}
 .histmonth{display:flex;justify-content:center;margin:0 0 14px;position:relative;z-index:20}
 .histmonth .cal{left:50%;margin-left:-150px;transform-origin:50% 0}
+.seg.mini{margin:0;padding:3px;flex:none}
+.seg.mini button{padding:6px 12px;font-size:13px}
+#hCard h3{align-items:center}
+#hCard h3 small{margin-left:6px}
+.catrow.sel{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
@@ -452,7 +457,6 @@ html.theming body,html.theming body *{transition:background-color .4s ease,color
   <nav class="tabs" role="tablist"><span class="ind" aria-hidden="true"></span>
     <button data-tab="overview" class="on">Обзор</button>
     <button data-tab="history">История</button>
-    <button data-tab="invest">Инвестиции</button>
     <button data-tab="budgets">Бюджеты</button>
     <button data-tab="goals">Цели</button>
   </nav>
@@ -508,6 +512,11 @@ html.theming body,html.theming body *{transition:background-color .4s ease,color
       <div class="legend"><span><i style="background:var(--inc)"></i>Доходы</span><span><i style="background:var(--exp)"></i>Расходы</span></div>
       <div class="chart" id="yearChart"></div>
       <div class="yearsum" id="yearSum"></div>
+    </div>
+    <div class="card" id="hCard">
+      <h3><span>По категориям</span>
+        <div class="seg mini" id="hType"><button type="button" data-v="exp" class="exp on">Расходы</button><button type="button" data-v="inc" class="inc">Доходы</button></div></h3>
+      <div class="donutwrap" id="hWrap"><div class="donut" id="hDonut"></div><div id="hCats"></div></div>
     </div>
     <div class="filters">
       <input id="q" type="search" placeholder="Поиск">
@@ -985,8 +994,9 @@ function setStatus(t) { $("#status").textContent = t; }
 const catById = id => S.settings.categories.find(c => c.id === id);
 const catInfo = id => catById(id) || { id, name: "Другое", emoji: "•", type: "exp", missing: true };
 function catColor(id) {
-  const exp = S.settings.categories.filter(c => c.type === "exp");
-  const i = exp.findIndex(c => c.id === id);
+  const c = S.settings.categories.find(x => x.id === id);
+  const same = S.settings.categories.filter(x => x.type === (c ? c.type : "exp"));
+  const i = same.findIndex(x => x.id === id);
   return i >= 0 && i < 12 ? `var(--s${i + 1})` : "var(--s0)";
 }
 const ym = () => `${S.month.y}-${pad(S.month.m + 1)}`;
@@ -1128,6 +1138,42 @@ function txRow(t) {
 }
 function fmtDate(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTHS_G[m - 1]}`; }
 
+// ---------- History: ring by category, expenses ⇄ income ----------
+let hDonutKey = "";
+function renderHistDonut(list) {
+  const type = S.hType || "exp";
+  $$("#hType button").forEach(b => b.classList.toggle("on", b.dataset.v === type));
+  const by = {}; let total = 0;
+  list.forEach(t => { if (t.type !== type) return; by[t.cat] = (by[t.cat] || 0) + t.amount; total += t.amount; });
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  const sel = $("#fCat").value;
+  const key = JSON.stringify([type, rows, sel, S.settings.palette, S.settings.currency]);
+  if (key === hDonutKey && $("#hCats").innerHTML) return;          // nothing changed — don't redraw (e.g. while typing in search)
+  hDonutKey = key;
+  if (!rows.length) {
+    $("#hDonut").innerHTML = ""; $("#hWrap").style.display = "block";
+    $("#hCats").innerHTML = `<div class="empty">${type === "exp" ? "Расходов" : "Доходов"} за этот период нет</div>`; return;
+  }
+  $("#hWrap").style.display = "";
+  $("#hCats").innerHTML = rows.map(([id, v]) => { const c = catInfo(id);
+    return `<div class="catrow${id === sel ? " sel" : ""}" data-key="${esc(id)}" data-hcat="${esc(id)}" style="cursor:pointer" title="Показать только «${esc(c.name)}»">
+      <div class="nm"><span class="sw" style="background:${catColor(id)}"></span><span>${esc(c.emoji)} ${esc(c.name)}</span></div>
+      <div class="amt">${esc(money(v, 1))}</div><div class="pct">${pctStr(v / total)}</div></div>`; }).join("");
+  drawDonut($("#hDonut"), rows.map(([id, v]) => ({ key: id, label: catInfo(id).name, value: v, color: catColor(id) })), type === "exp" ? "Расходы" : "Доходы", money(total, 1), $("#hCats"));
+}
+$("#hType").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.v === S.hType) return;
+  S.hType = b.dataset.v;
+  const c = catInfo($("#fCat").value); if ($("#fCat").value && c.type !== S.hType) $("#fCat").value = "";
+  hDonutKey = ""; renderHistory();
+};
+// tap a category under the ring = show only its operations (tap again to show all)
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-hcat]"); if (!r) return;
+  const fc = $("#fCat"); fc.value = fc.value === r.dataset.hcat ? "" : r.dataset.hcat;
+  $("#fType").value = ""; renderHistory();
+});
+
 function renderHistory() {
   const fc = $("#fCat"), cur = fc.value;
   fc.innerHTML = `<option value="">Все категории</option>` + S.settings.categories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji + " " + c.name)}</option>`).join("");
@@ -1136,12 +1182,14 @@ function renderHistory() {
   const mode = S.histMode || "month";
   let arr = mode === "month" ? monthTx() : mode === "year" ? [...S.tx.values()].filter(t => t.date && t.date.startsWith(String(S.month.y))) : [...S.tx.values()];
   renderYear(mode);
+  const periodTx = arr.slice();
   if (ft) arr = arr.filter(t => t.type === ft);
   if (fc.value) arr = arr.filter(t => t.cat === fc.value);
   if (q) arr = arr.filter(t => (t.note || "").toLowerCase().includes(q) || catInfo(t.cat).name.toLowerCase().includes(q) || String(t.amount).includes(q));
   const day = mode === "month" && S.day && S.day.startsWith(ym()) ? S.day : null;
   $("#dayChipWrap").innerHTML = day ? `<button class="daychip" id="dayChip">${esc(fmtDate(day))}, ${WD[new Date(day + "T12:00").getDay()].toLowerCase()} <span aria-hidden="true">✕</span><span class="sr">Показать весь месяц</span></button>` : "";
   if (day) arr = arr.filter(t => t.date === day);
+  renderHistDonut(day ? periodTx.filter(t => t.date === day) : periodTx);
   sortTx(arr);
   if (!arr.length) { $("#list").innerHTML = `<div class="empty">${q || ft || fc.value ? "Ничего не найдено" : mode === "month" ? "В этом месяце операций нет" : mode === "year" ? "В этом году операций нет" : "Операций пока нет"}</div>`; return; }
   const LIMIT = 300; const more = arr.length > LIMIT; if (more) arr = arr.slice(0, LIMIT);
@@ -1919,7 +1967,6 @@ lockNow();                       // settings are read synchronously from this de
 booted.then(() => {
   lockNow();
   pullBot();
-  if (S.settings.investments.some(x => x.ticker && +x.qty > 0)) refreshPrices(false);
 });
 })();
 </script>
